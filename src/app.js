@@ -61,8 +61,11 @@ export function registerHandlers(gladys, options = {}) {
   });
 
   // --- Lifecycle ----------------------------------------------------------------------
-  gladys.on('connected', async () => {
-    config = normalizeConfig(await gladys.getConfig());
+  // Nobody awaits this listener: an error escaping it would stop the container.
+  // When Gladys refuses the read, the SDK still holds the configuration it read
+  // just before emitting 'connected'.
+  const onConnected = async () => {
+    config = normalizeConfig(await gladys.getConfig().catch(() => gladys.config));
     service.configure(config);
     // Published before the link dropped may have been lost: say it again.
     service.publishedPlatformId = null;
@@ -70,7 +73,10 @@ export function registerHandlers(gladys, options = {}) {
     service.lastTransport = null;
     service.lastWidgetKey = null;
     service.start();
-  });
+  };
+  gladys.on('connected', () =>
+    onConnected().catch((err) => logger.error(`Start failed: ${err.message}`)),
+  );
 
   gladys.on('disconnected', () => service.pause());
 

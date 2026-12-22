@@ -6,6 +6,11 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- An error of Gladys right after the connection (restart, too many requests) no
+  longer stops the integration.
+
 ## [1.0.1] - 2026-11-20
 
 ### Added
